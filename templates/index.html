@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Discover your next favorite movie with our AI-powered recommendation engine. Get personalized suggestions based on the movies you love." />
+    <title>CineMatch — AI Movie Recommendations</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- Particle Canvas Background                  -->
+    <!-- ═══════════════════════════════════════════ -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- Navigation                                  -->
+    <!-- ═══════════════════════════════════════════ -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="/" class="nav-logo" id="nav-logo">
+                <span class="logo-icon">🎬</span>
+                <span class="logo-text">Cine<span class="logo-highlight">Match</span></span>
+            </a>
+            <div class="nav-links">
+                <a href="#hero" class="nav-link" id="nav-home">Home</a>
+                <a href="#trending-section" class="nav-link" id="nav-trending">Trending</a>
+                <a href="#search-section" class="nav-link" id="nav-search">Search</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- Hero Section                                -->
+    <!-- ═══════════════════════════════════════════ -->
+    <section class="hero" id="hero">
+        <div class="hero-bg-overlay"></div>
+        <div class="hero-content">
+            <h1 class="hero-title reveal-up">
+                Discover Your Next<br />
+                <span class="gradient-text">Favorite Movie</span>
+            </h1>
+            <p class="hero-subtitle reveal-up delay-1">
+                AI-powered recommendations tailored to your taste. Search any movie and
+                uncover hidden gems you'll love.
+            </p>
+
+            <!-- Hero Search Bar -->
+            <div class="search-wrapper reveal-up delay-2" id="search-section">
+                <div class="search-container glass-card" id="search-container">
+                    <div class="search-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                    </div>
+                    <input
+                        type="text"
+                        id="search-input"
+                        class="search-input"
+                        placeholder="Search for a movie..."
+                        autocomplete="off"
+                        aria-label="Search for a movie"
+                    />
+                    <button class="search-btn" id="search-btn" aria-label="Get recommendations">
+                        <span>Recommend</span>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                    </button>
+                </div>
+                <!-- Autocomplete Dropdown -->
+                <ul class="autocomplete-list" id="autocomplete-list"></ul>
+            </div>
+
+            <!-- Stats -->
+            <div class="hero-stats reveal-up delay-3">
+                <div class="stat-item glass-card-mini">
+                    <span class="stat-number" id="stat-movies">4,809</span>
+                    <span class="stat-label">Movies</span>
+                </div>
+                <div class="stat-item glass-card-mini">
+                    <span class="stat-number">AI</span>
+                    <span class="stat-label">Powered</span>
+                </div>
+                <div class="stat-item glass-card-mini">
+                    <span class="stat-number">8</span>
+                    <span class="stat-label">Recommendations</span>
+                </div>
+            </div>
+        </div>
+        <div class="hero-scroll-indicator">
+            <span>Scroll to explore</span>
+            <div class="scroll-arrow"></div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- Recommendations Section                     -->
+    <!-- ═══════════════════════════════════════════ -->
+    <section class="section recommendations-section" id="recommendations-section" style="display: none;">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">
+                    Recommendations for
+                    <span class="gradient-text" id="rec-movie-title"></span>
+                </h2>
+                <p class="section-subtitle">Based on content similarity analysis</p>
+            </div>
+            <div class="movie-grid" id="recommendations-grid">
+                <!-- Dynamically populated -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- Trending Section                            -->
+    <!-- ═══════════════════════════════════════════ -->
+    <section class="section trending-section" id="trending-section">
+        <div class="container">
+            <div class="section-header reveal-up">
+                <h2 class="section-title">🔥 Trending <span class="gradient-text">Now</span></h2>
+                <p class="section-subtitle">Popular movies to get you started</p>
+            </div>
+            <div class="movie-grid" id="trending-grid">
+                <!-- Skeleton loaders inserted by JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- Movie Detail Modal                          -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal glass-card-modal" id="movie-modal">
+            <button class="modal-close" id="modal-close" aria-label="Close modal">&times;</button>
+            <div class="modal-backdrop" id="modal-backdrop"></div>
+            <div class="modal-body">
+                <div class="modal-poster-wrap">
+                    <img class="modal-poster" id="modal-poster" alt="Movie poster" />
+                </div>
+                <div class="modal-info">
+                    <h2 class="modal-title" id="modal-title"></h2>
+                    <div class="modal-meta" id="modal-meta"></div>
+                    <div class="modal-genres" id="modal-genres"></div>
+                    <p class="modal-overview" id="modal-overview"></p>
+                    <button class="btn-recommend-modal" id="modal-recommend-btn">
+                        🎯 Get Recommendations for this movie
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- Toast Notification                          -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- Footer                                      -->
+    <!-- ═══════════════════════════════════════════ -->
+    <footer class="footer">
+        <div class="container">
+            <p class="footer-text">
+                Built with ❤️ using Machine Learning &amp; Flask &nbsp;|&nbsp;
+                <span class="gradient-text">CineMatch</span> © 2026
+            </p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
